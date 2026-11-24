@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "somsiady-cyfra8x8"
+version = "0.1.0"
+description = "Widżet Tkinter do rysowania cyfr i eksportu macierzy 8×8"
+readme = "README.md"
+requires-python = ">=3.9"
+
+[project.scripts]
+cyfra8x8 = "cyfra8x8:_main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+py-modules = ["cyfra8x8"]

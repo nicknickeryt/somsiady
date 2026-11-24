@@ -1,0 +1,46 @@
+name: Cyfra 8×8
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Software/Python/cyfra8x8/**"
+      - ".github/workflows/cyfra8x8.yml"
+  pull_request:
+    paths:
+      - "Software/Python/cyfra8x8/**"
+      - ".github/workflows/cyfra8x8.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: Software/Python/cyfra8x8
+    env:
+      CYFRA8X8_TEST_GUI: "1"
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        if: runner.os != 'Linux'
+        with:
+          python-version: "3.13"
+      - name: Zainstaluj Tkinter i wirtualny ekran
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk xvfb xauth
+      - name: Testy Windows i macOS
+        if: runner.os != 'Linux'
+        run: python -m unittest discover -s tests -v
+      - name: Testy Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a /usr/bin/python3 -m unittest discover -s tests -v
