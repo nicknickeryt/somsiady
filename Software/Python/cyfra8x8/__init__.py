@@ -12,7 +12,7 @@ from typing import Callable, Sequence
 
 try:
     import tkinter as tk
-    from tkinter import filedialog, font, ttk
+    from tkinter import filedialog, ttk
 except ImportError as error:
     raise ImportError(
         "Tkinter jest wymagany do uruchomienia Cyfry 8×8. "
@@ -139,20 +139,14 @@ class DigitPad(ttk.Frame):
         self._build_interface()
 
     def _build_interface(self) -> None:
-        self._heading_font = font.nametofont("TkHeadingFont", root=self).copy()
-        self._heading_font.configure(weight="bold")
-        ttk.Label(self, text="Rysunek", font=self._heading_font).grid(
-            row=0, column=0, sticky="w",
-        )
-        ttk.Label(self, text="Macierz 8×8", font=self._heading_font).grid(
-            row=0, column=1, sticky="w", padx=(16, 0),
-        )
+        ttk.Label(self, text="Rysunek").grid(row=0, column=0, sticky="w")
+        ttk.Label(self, text="Macierz 8×8").grid(row=0, column=1, sticky="w", padx=(16, 0))
         canvas_options = dict(width=self._size, height=self._size, background="white",
                               highlightthickness=0, borderwidth=0)
         self._drawing = tk.Canvas(self, **canvas_options, cursor="crosshair")
         self._drawing.grid(row=1, column=0, pady=(6, 0))
-        self._preview = tk.Canvas(self, **canvas_options)
-        self._preview.grid(row=1, column=1, padx=(16, 0), pady=(6, 0))
+        self._preview = ttk.Label(self, font="TkFixedFont", text=_matrix_text(self._matrix))
+        self._preview.grid(row=1, column=1, padx=(16, 0), sticky="nw", pady=(6, 0))
 
         for index in range(GRID_SIZE + 1):
             position = min(self._size - 1, index * self._cell)
@@ -160,20 +154,6 @@ class DigitPad(ttk.Frame):
                                       fill="#bac7c3", tags="grid")
             self._drawing.create_line(0, position, self._size, position,
                                       fill="#bac7c3", tags="grid")
-
-        self._preview_items = []
-        for row in range(GRID_SIZE):
-            for column in range(GRID_SIZE):
-                x, y = column * self._cell, row * self._cell
-                box = self._preview.create_rectangle(
-                    x, y, min(x + self._cell, self._size - 1),
-                    min(y + self._cell, self._size - 1),
-                    fill="white", outline="#bac7c3",
-                )
-                number = self._preview.create_text(
-                    x + self._cell / 2, y + self._cell / 2, text="0",
-                )
-                self._preview_items.append((box, number))
 
         controls = ttk.Frame(self)
         controls.grid(row=2, column=0, sticky="w", pady=(10, 0))
@@ -249,18 +229,8 @@ class DigitPad(ttk.Frame):
         if matrix == self._matrix:
             return
 
-        for index, (old_value, new_value) in enumerate(
-            zip((value for row in self._matrix for value in row),
-                (value for row in matrix for value in row)),
-        ):
-            if old_value == new_value:
-                continue
-            box, number = self._preview_items[index]
-            shade = 255 - 17 * new_value
-            self._preview.itemconfigure(box, fill=f"#{shade:02x}{shade:02x}{shade:02x}")
-            self._preview.itemconfigure(number, text=str(new_value),
-                                        fill="white" if shade < 128 else "black")
         self._matrix = matrix
+        self._preview.configure(text=_matrix_text(matrix))
         if self._on_change is not None:
             self._on_change(matrix)
 
@@ -340,8 +310,14 @@ def draw_digit(
             pass
 
 
+def _matrix_text(matrix: Matrix) -> str:
+    return "\n".join(" ".join(f"{value:2d}" for value in row) for row in matrix)
+
+
 def _main() -> None:
-    parser = argparse.ArgumentParser(description="Narysuj cyfrę i odczytaj macierz 8×8.")
+    parser = argparse.ArgumentParser(
+        prog="cyfra8x8", description="Narysuj cyfrę i odczytaj macierz 8×8.",
+    )
     parser.add_argument("--output", help="Ścieżka autozapisu do pliku .csv lub .mem.")
     args = parser.parse_args()
     try:
@@ -350,9 +326,4 @@ def _main() -> None:
         parser.exit(1, f"Błąd: {error}\n")
 
     if matrix is not None:
-        for row in matrix:
-            print(" ".join(f"{value:2d}" for value in row))
-
-
-if __name__ == "__main__":
-    _main()
+        print(_matrix_text(matrix))
