@@ -77,7 +77,7 @@ def knn(clk, rst, start, query, done, digit, ROM, LABELS, K=3):
 
 ## 4. Stan prac (24.11)
 
-| Plik (`Software/Python`) | Co jest | Wynik |
+| Plik (`software/python`) | Co jest | Wynik |
 |---|---|---|
 | `kNN_test.py` | model referencyjny: `kNN_distance`, `kNN_find_neighbours`, `kNN_decide`; porównanie ze scikit-learn; wykres X[0]–X[20] | dokładność **98,06%** (sklearn 98,33%), zgodność ze sklearn **359/360** |
 | `cyfra8x8/` | biblioteka: rysowanie cyfry myszką w Tkinter, wyjście 8×8 w zakresie 0–15, zapis CSV/MEM | — |

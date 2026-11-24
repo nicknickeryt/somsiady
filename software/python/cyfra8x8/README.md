@@ -1,6 +1,6 @@
 # Rysowanie cyfry 8×8
 
-W katalogu `Software/Python` uruchom `python3 -m cyfra8x8` na macOS lub
+W katalogu `software/python` uruchom `python3 -m cyfra8x8` na macOS lub
 Linuksie, albo `py -m cyfra8x8` w PowerShellu na Windowsie.
 
 Potrzebny jest Python 3.9 lub nowszy z Tkinterem. Sprawdzisz go poleceniem
@@ -15,7 +15,7 @@ oraz po wyczyszczeniu siatki.
 
 ## Użycie w innym skrypcie
 
-Skrypt umieść w `Software/Python`, obok katalogu `cyfra8x8`.
+Skrypt umieść w `software/python`, obok katalogu `cyfra8x8`.
 
 ```python
 from cyfra8x8 import draw_digit, save_matrix

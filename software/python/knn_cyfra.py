@@ -4,7 +4,7 @@ Album (zapamiętane przykłady) to zbiór uczący scikit-learn digits, ten sam
 podział co w kNN_test.py. Rysunek z cyfra8x8 ma zakres 0–15, album 0–16,
 więc zapytanie przeskalowuje się wzorem z README biblioteki: round(v * 16 / 15).
 
-Uruchomienie z katalogu Software/Python:
+Uruchomienie z katalogu software/python:
     py knn_cyfra.py                      # okno: rysujesz, wynik po puszczeniu myszy
     py knn_cyfra.py --plik cyfra.csv     # klasyfikacja zapisanej cyfry (.csv lub .mem)
     py knn_cyfra.py --test               # dokładność na zbiorze testowym, bez okna
@@ -25,7 +25,7 @@ def import_cyfra8x8():
     """cyfra8x8: zainstalowana (pip install -e ./cyfra8x8) albo prosto z katalogu src.
 
     Import dopiero przy otwieraniu okna: --test i --plik działają bez Tkintera.
-    Sam katalog Software/Python/cyfra8x8 Python też widzi jako „pakiet” (bez kodu),
+    Sam katalog software/python/cyfra8x8 Python też widzi jako „pakiet” (bez kodu),
     dlatego sprawdzamy, czy moduł ma DigitPad.
     """
     try:
