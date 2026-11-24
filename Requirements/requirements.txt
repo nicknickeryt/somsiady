@@ -1,0 +1,22 @@
+Nr: 15
+Temat:		Klasyfikator k najbliższych sąsiadów (kNN)
+Kategoria:	Klasyczny ML
+Co budujecie:	kNN rozpoznaje cyfry 8×8: odległość do wszystkich zapamiętanych przykładów, wybór k najbliższych, głosowanie.
+
+
+Gotowy model i dane: 			scikit-learn „digits” (1797 obrazów 8×8, 10 klas); bez treningu — model to zapamiętany zbiór uczący.
+Wariant 0 (punkt odniesienia): 		Jedna jednostka odległości (L1 albo kwadrat odległości), przykłady po kolei z BRAM, wstawianie do listy k najlepszych.
+Ulepszenia (cykl ulepszania, L06):	P jednostek odległości równolegle; podział pamięci; mniej przykładów (prototypy z k-średnich) a dokładność; węższe piksele.
+Co mierzyć (kryteria): 			Takty na zapytanie, BRAM/LUT, dokładność wobec scikit-learn, pamięć a dokładność.
+Związek z wykładami:			L04 intensywność arytmetyczna (dużo danych, mało obliczeń); L05 podział pamięci; L06 kompresja; L02 kryteria.
+
+
+Grupy 2-3 osobowe, w uzasadnionym przypadku 4
+Do 23.11.2026 każda osoba musi być zapisana do grupy.
+W obrębie grupy dla danego projektu definiujemy zakres obowiązków dla każdego realizującego.
+Można zaproponować swój temat projektu (należy przygotować kryteria jego realizacji).
+Zajęcia stacjonarnie, na zajęciach grupy w slotach 10-15 min prezentują postępy w realizacji projektu, problemy, następne kroki. Arkusz do zapisów zostanie udostępniony pod koniec tygodnia  (20.11)
+Na pierwszych zajęciach (25.11) prezentacja wybranego tematu oraz planu realizacji (przybliżone kroki realizacji, osoby odpowiedzialne, rezultaty)
+Arkusz z tematami: https://docs.google.com/spreadsheets/d/1IA--eScpFc06tt-D9TNudlQp26-zCWwCaDvZT5RuGWA/edit?gid=0#gid=0
+Arkusz z zapisami: https://docs.google.com/spreadsheets/d/15nT7TsexmAut3xeNvlVv7vZy2CnS8oAiifQQqajFkE0/edit?gid=0#gid=0
+Na ostatnich zajęciach (02.12 i ew. 09.12) finalne prezentacje projektów. Każda grupa przedstawia wyniki prac, wnioski, kontrybucje członków grupy. Przed wygłoszeniem prezentacji kod na repozytorium Github. W repozytorium będę prosił o ok. 2-3 stron raportu technicznego. Format raportu będzie udostępniony w następnym tygodniu (po 23.11), razem z grupą na Githubie.
