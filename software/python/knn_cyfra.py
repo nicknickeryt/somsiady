@@ -22,11 +22,10 @@ from sklearn.model_selection import train_test_split
 
 
 def import_cyfra8x8():
-    """cyfra8x8: zainstalowana (pip install -e ./cyfra8x8) albo prosto z katalogu src.
+    """cyfra8x8: pakiet obok tego pliku (software/python/cyfra8x8/__init__.py).
 
     Import dopiero przy otwieraniu okna: --test i --plik działają bez Tkintera.
-    Sam katalog software/python/cyfra8x8 Python też widzi jako „pakiet” (bez kodu),
-    dlatego sprawdzamy, czy moduł ma DigitPad.
+    Zapasowo: stary układ biblioteki z katalogiem cyfra8x8/src.
     """
     try:
         import cyfra8x8
@@ -41,8 +40,8 @@ def import_cyfra8x8():
 
 K = 3                 # liczba sąsiadów
 SEED = 2026           # ten sam podział co w kNN_test.py
-D_MAX_TEST = 158      # największa odległość do najbliższego sąsiada w zbiorze testowym;
-                      # rysunek dalej od albumu niż to = „nie wygląda jak nic ze zbioru”
+D_MAX_TEST = 112      # 95% obrazków testowych ma najbliższego sąsiada w odległości <= 112
+                      # (mediana 73); rysunek dalej od albumu = „nie wygląda jak nic ze zbioru”
 PAD_MAX = 15          # zakres wyjścia cyfra8x8
 DIGITS_MAX = 16       # zakres scikit-learn digits
 
@@ -110,7 +109,7 @@ def report(digit, dist, sk_digit) -> str:
     zgodnie = "zgodnie" if digit == sk_digit else "RÓŻNIE (remis odległości?)"
     text = f"sklearn: {sk_digit} — {zgodnie}\nnajbliższy: d = {dist[0]}"
     if dist[0] > D_MAX_TEST:
-        text += f" > {D_MAX_TEST}\nrysunek niepodobny do albumu, wynik niepewny"
+        text += f" > {D_MAX_TEST} (95% testu)\nrysunek niepodobny do albumu, wynik niepewny"
     return text
 
 

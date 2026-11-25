@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Symulacja MyHDL / HDL
+*.vcd
+*.fst
+*.gtkw
+
+# Wygenerowane dane i wyniki (odtwarzalne skryptami)
+fpga_data/
+cyfra*.csv
+cyfra*.mem
+
+# IDE i system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
