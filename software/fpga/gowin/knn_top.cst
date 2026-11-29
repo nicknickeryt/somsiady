@@ -1,0 +1,41 @@
+// Przypisanie pinów dla knn_top (Gowin EDA, plik .cst)
+// UZUPEŁNIĆ numery pinów z dokumentacji (schematu) WASZEJ płytki - linie z "??" wywołają błąd,
+// dopóki ich nie poprawicie. Nazwy portów: clk, uart_rx_pin, uart_tx_pin, seg[0..7], dig[0..3], leds[0..5].
+//
+// Przykład dla Tang Nano 9K (tylko zegar, UART i diody - ta płytka nie ma 7-seg):
+//   clk 52 (27 MHz), uart_rx_pin 18, uart_tx_pin 17, diody 10 11 13 14 15 16 (aktywne 0)
+// Sprawdźcie to w dokumentacji swojej płytki przed użyciem.
+
+// zegar
+IO_LOC  "clk" ??;
+IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// UART (piny podłączone do układu USB-UART na płytce; RX = wejście do FPGA)
+IO_LOC  "uart_rx_pin" ??;
+IO_PORT "uart_rx_pin" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "uart_tx_pin" ??;
+IO_PORT "uart_tx_pin" IO_TYPE=LVCMOS33;
+
+// wyświetlacz 7-seg: seg[0]=a ... seg[6]=g, seg[7]=kropka
+IO_LOC  "seg[0]" ??;
+IO_LOC  "seg[1]" ??;
+IO_LOC  "seg[2]" ??;
+IO_LOC  "seg[3]" ??;
+IO_LOC  "seg[4]" ??;
+IO_LOC  "seg[5]" ??;
+IO_LOC  "seg[6]" ??;
+IO_LOC  "seg[7]" ??;
+
+// wybór cyfr wyświetlacza (świeci tylko dig[0]); jeśli wyświetlacz ma 1 cyfrę - patrz README
+IO_LOC  "dig[0]" ??;
+IO_LOC  "dig[1]" ??;
+IO_LOC  "dig[2]" ??;
+IO_LOC  "dig[3]" ??;
+
+// diody: leds[3:0] = cyfra binarnie, leds[4] = liczy, leds[5] = zmienia się przy każdej ramce
+IO_LOC  "leds[0]" ??;
+IO_LOC  "leds[1]" ??;
+IO_LOC  "leds[2]" ??;
+IO_LOC  "leds[3]" ??;
+IO_LOC  "leds[4]" ??;
+IO_LOC  "leds[5]" ??;
