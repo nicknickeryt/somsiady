@@ -32,3 +32,4 @@ a.out
 # macOS
 .DS_Store
 __MACOSX/
+clockInfo.txt
