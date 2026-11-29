@@ -104,7 +104,7 @@ Wnioski:
 - **Parametr `BEATS` (1, 2, 4):** przykład czytany w `BEATS` kawałkach po 64 / `BEATS` pikseli (węższe
   słowo pamięci, mniejsze drzewo, akumulator sum częściowych). Takty: ceil(N / P) · BEATS + 7 + log2(P).
   Na Tang Nano 4K działa `P = 1, BEATS = 2` (album 512 × 4 b, 1031 taktów, 7 bloków BSRAM),
-  zob. `software/fpga/gowin_knn/README.md`. Testy: `rtl_p1_b2`, `rtl_p1_b4`, `rtl_p2_b2` w `test_knn_par.py`.
+  zob. `software/fpga/gowin/README.md`. Testy: `rtl_p1_b2`, `rtl_p1_b4`, `rtl_p2_b2` w `test_knn_par.py`.
 
 **Testy (28.11):**
 - `test_knn_par.py`: **69/69** (z wariantami `BEATS` = 2 / 4) (model argsort, model „jak sprzęt” i układ dla P = 1, 2, 4, 8 tymi samymi

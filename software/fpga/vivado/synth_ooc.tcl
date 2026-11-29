@@ -2,7 +2,7 @@
 #
 #   cd software/fpga/vivado
 #   vivado -mode batch -source synth_ooc.tcl
-#   vivado -mode batch -source synth_ooc.tcl -tclargs knn_tn4k   (inny top, plik z gowin_knn)
+#   vivado -mode batch -source synth_ooc.tcl -tclargs knn_tn4k   (inny top, plik z gowin)
 #   vivado -mode batch -source synth_ooc.tcl -tclargs knn_p4     (wariant v1/v2: knn_p1, knn_p2, knn_p4, knn_p8)
 #   run_variants.bat                                              (wszystkie warianty po kolei)
 #
@@ -17,8 +17,8 @@ set part xc7a100tcsg324-1
 
 switch -- $top {
     knn       { set src "$here/../../python/myhdl_knn/knn.v" }
-    knn_tn4k  { set src "$here/../gowin_knn/knn_tn4k.v" }
-    knn_top   { set src "$here/../gowin_knn/knn_top.v" }
+    knn_tn4k  { set src "$here/../gowin/knn_tn4k.v" }
+    knn_top   { set src "$here/../gowin/knn_top.v" }
     knn_p1 - knn_p2 - knn_p4 - knn_p8 { set src "$here/../../python/myhdl_knn/$top.v" }
     default   { error "nieznany top: $top" }
 }
