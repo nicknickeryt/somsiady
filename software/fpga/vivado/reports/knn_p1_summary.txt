@@ -1,0 +1,2 @@
+top=knn_p1 part=xc7a100tcsg324-1 vivado=2024.1
+WNS przy 100 MHz: 2.772 ns -> fmax ok. 138.4 MHz
