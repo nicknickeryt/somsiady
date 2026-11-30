@@ -127,6 +127,35 @@ Pliki: `knn_tn4k_v1.v` (`py tn4k_hw.py v1`), `tb_knn_tn4k_v1.v`, `build_tn4k_v1.
 - Place and route (yowasp-yosys 0.71 + nextpnr-himbaechel, GW1NSR-LV4CQN48PC6/I5, piny z `.cst`): liczby w tabeli wyżej.
 - Bitstream `knn_tn4k_v1.fs` zbudowany `gowin_pack`, **jeszcze nie testowany na płytce**. Kolejność sprawdzania taka sama jak dla `knn_tn4k.fs`.
 
+## Wersja z HDMI (`knn_hdmi_*`, 30.11)
+
+Obraz 640 × 480 @ 60 Hz (DVI) na monitorze HDMI:
+- lewa strona: obrazek zapytania 8 × 8 (kratka 32 px, odcienie szarości), nad nim numer zapytania 00–31 albo „PC” dla zapytania z UART;
+- prawa strona: rozpoznana cyfra, duża: **zielona** = trafiona, **czerwona** = pomyłka, **biała** = zapytanie z UART, szara kreska = liczy.
+
+Podgląd ramki z symulacji: `hdmi_frame.png` (`py test_hdmi.py`).
+
+**Piny HDMI (27–32, 34, 35) to piny przycisków SW0–SW7 płytki testowej**, więc w tej wersji przyciski
+płytki testowej nie są używane ani sterowane: na tych pinach jest tylko HDMI. Zapytanie wybiera się
+przyciskami **na module Tang Nano 4K**: **S1 (pin 14) = następne**, **S2 (pin 15) = poprzednie**.
+UART, 7-seg i diody D0–D7 działają jak w `knn_tn4k`. Polaryzacja 7-seg jest stała (`SEG_INV`, `COM_LVL`
+w `hdmi_hw.py`, domyślnie wspólna katoda).
+
+| Plik | Co jest w środku |
+|---|---|
+| `hdmi_hw.py` | MyHDL: koder TMDS, generator obrazu, przyciski S1/S2, całość → `knn_hdmi_core.v` |
+| `knn_hdmi_top.v` | ręcznie: PLLVR 27 → 126 MHz, CLKDIV /5 (25,2 MHz piksel), 4 × OSER10, 4 × TLVDS_OBUF |
+| `knn_hdmi_gowin.cst` / `knn_hdmi_oss.cst` | piny dla Gowin EDA / dla yosys + nextpnr |
+| `build_hdmi.bat` | bitstream bez Gowin EDA → `knn_hdmi.fs` |
+| `test_hdmi.py` | koder TMDS = model, pełna ramka (synchronizacja + treść), przyciski S1/S2 |
+
+**Gowin EDA:** nowy projekt GW1NSR-LV4CQN48PC6/I5, pliki `knn_hdmi_core.v`, `knn_hdmi_top.v`,
+`knn_hdmi_gowin.cst`, top `knn_hdmi_top`, Run All.
+
+**Wyniki (30.11):** `test_hdmi.py` 3/3. Place and route (rdzeń wariant 0): LUT4 2939 (63%), ALU 622,
+FF 1693 (48%), BSRAM 8/10, PLLVR 1/2; fmax zegara piksela 57 MHz (wymagane 25,2), zegara 27 MHz 94 MHz.
+Rdzeń v1 + HDMI się nie mieści (LUT + ALU ok. 98%). Bitstream `knn_hdmi.fs` jeszcze nie testowany na płytce.
+
 ## Wersja z UART (`board_hw.py`, `knn_top.*`, `fpga_test.py`)
 
 Pełny album i klasyfikacja dowolnej cyfry z komputera. Wymaga płytki z USB-UART do FPGA
