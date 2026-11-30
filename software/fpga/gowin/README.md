@@ -18,6 +18,30 @@ dlatego 32 zapytania testowe są zapisane w układzie i wybiera się je przełą
 | D5 | miga ok. 1,6 Hz: zegar działa |
 | D6 | wynik = prawdziwa etykieta obrazka (trafione) |
 | D7 | wynik = odpowiedź modelu w Pythonie (zgodność bit w bit sprawdzana na płytce) |
+| UART TX (pin 46) | po każdym wyniku ta sama cyfra jako tekst: `'0'..'9'` + `\r\n`, 115200 bodów, 8N1 |
+| UART RX (pin 44) | zapytanie z komputera: `0xFF` + 64 piksele 0–16; układ liczy i odsyła cyfrę |
+
+**UART (30.11).** Przyciski działają jak wcześniej, a dodatkowo zapytanie można wysłać z komputera.
+Przejściówka USB-UART **3,3 V**: TX przejściówki → **pin 44**, RX przejściówki ← **pin 46**, GND → masa.
+Ramka jak w `knn_top`: `0xFF`, potem 64 bajty pikseli 0–16 wiersz po wierszu (większe obcinane do 16);
+układ sam skaluje piksele do 0–15 (`quantise4`). `0xFF` w dowolnym miejscu zaczyna ramkę od nowa.
+Przy zapytaniu z UART diody D6/D7 są zgaszone (w układzie nie ma wzorcowej odpowiedzi), zgodność
+sprawdza skrypt na komputerze:
+
+```
+pip install pyserial
+py tn4k_uart.py COM5             # 360 zapytań testowych: zgodność bit w bit z modelem płytki, dokładność, czas
+py tn4k_uart.py COM5 --rysuj     # pokaz: rysujesz cyfrę myszką (cyfra8x8), płytka rozpoznaje
+py tn4k_uart.py COM5 --plik c.csv
+py tn4k_uart.py COM5 --sluchaj   # tylko wyniki z przycisków
+```
+
+Oczekiwany wynik testu: **360/360 zgodnych**, dokładność **96,39%** (347/360; pełny model 98,06%).
+W terminalu (PuTTY, `py -m serial.tools.miniterm COM5 115200`) każda zmiana przycisków daje linię z cyfrą.
+
+**Napięcia banków Tang Nano 4K:** bank 0 i 1 = 3,3 V (zegar, diody, UART), bank 2 = 2,5 V (przyciski,
+`LVCMOS25`, pull-down), bank 3 = 1,8 V (wyświetlacz, `LVCMOS18`, `DRIVE=12`). Wyświetlacz na 1,8 V
+świeci słabo; czerwony działa najlepiej.
 
 **Pamięć.** GW1NSR-4C ma 180 kb pamięci blokowej (10 bloków), cały album (ok. 460 kb) się nie
 zmieści. Na płytce działa blok `knn_narrow` (`software/python/myhdl_knn/knn_narrow.py`):
@@ -31,6 +55,7 @@ Dokładność modelu z tym albumem: **96,39%** (pełny album, 5 bitów: 98,06%).
 
 | Plik | Co jest w środku |
 |---|---|
+| `tn4k_uart.py` | skrypt na PC: zapytania przez UART, porównanie z modelem płytki, rysowanie cyfry |
 | `tn4k_hw.py` | moduł płytki `knn_tn4k` (MyHDL), parametr `CORE` (`narrow` / `v1`), konwersja → `knn_tn4k.v` / `knn_tn4k_v1.v` |
 | `test_tn4k.py` | symulacja: przełączniki → 7-seg i diody, porównanie z modelem |
 | `tb_knn_tn4k.v` | testbench Verilog (Icarus / Vivado), sprawdza diodę D7 |
@@ -64,6 +89,7 @@ Jeśli narzędzie zgłosi, że któryś pin jest „dual-purpose” (SSPI/MSPI/J
 - `test_knn_narrow.py` (w `myhdl_knn`): 5/5 testów (przypadek ręczny, remisy, przypadki brzegowe, 15 losowych, takty). Album 512 × 4 b: 10/10 zapytań zgodnych bit w bit, 33 284 taktów.
 - `tb_knn_tn4k.v` na `knn_tn4k.v` (Icarus Verilog): 3/3 zgodne z modelem.
 - Place and route (nextpnr-himbaechel, GW1NSR-LV4CQN48PC6/I5, piny z `knn_tn4k.cst`): **BSRAM 8/10, LUT4 1265/4608 (27%), FF 426/3456 (12%), maks. zegar 140 MHz** (wymagane 27 MHz).
+- 30.11, z UART w obie strony: `knn_tn4k` BSRAM 8/10, LUT4 1608 (34%), FF 1010 (29%), fmax 125 MHz; `knn_tn4k_v1` BSRAM 7/10, LUT4 2444 (53%), FF 1301 (37%), fmax 88 MHz. `test_tn4k.py` 13/13 dla obu rdzeni: przyciski, nadawanie (cyfra + `\r\n`, zmiana przycisków w trakcie wysyłania), zapytania z UART (ramka przerwana `0xFF`, piksele > 16, potem znów przyciski).
 
 ## Wersja szybka: rdzeń v1 na Tang Nano 4K (`knn_tn4k_v1`, 28.11)
 

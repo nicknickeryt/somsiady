@@ -1,10 +1,13 @@
 // Piny dla knn_tn4k: FPGA TestBench 1.0 z Tang Nano 4K (GW1NSR-LV4CQN48PC6/I5)
 // Numery z naklejek na płytce (zdjęcie 27.11); zegar 27 MHz z Tang Nano 4K.
+// 30.11: nowy (czerwony) wyświetlacz, segmenty B i E zamienione: B = 22, E = 20.
 
 IO_LOC  "clk" 45;
 IO_PORT "clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
 
-// przełączniki SW0..SW7
+// Bank 2 (piny 27-35) ma VCCIO = 2,5 V -> LVCMOS25.
+// przełączniki SW0..SW7: dioda do masy, przycisk zwiera pin do 2,5 V -> pull-down
+// (domyślny pull-up Gowina zapalałby diody i dawał niepewny stan na wejściu)
 IO_LOC  "sw[0]" 31;
 IO_LOC  "sw[1]" 32;
 IO_LOC  "sw[2]" 34;
@@ -13,34 +16,36 @@ IO_LOC  "sw[4]" 29;
 IO_LOC  "sw[5]" 30;
 IO_LOC  "sw[6]" 28;
 IO_LOC  "sw[7]" 27;
-IO_PORT "sw[0]" IO_TYPE=LVCMOS33;
-IO_PORT "sw[1]" IO_TYPE=LVCMOS33;
-IO_PORT "sw[2]" IO_TYPE=LVCMOS33;
-IO_PORT "sw[3]" IO_TYPE=LVCMOS33;
-IO_PORT "sw[4]" IO_TYPE=LVCMOS33;
-IO_PORT "sw[5]" IO_TYPE=LVCMOS33;
-IO_PORT "sw[6]" IO_TYPE=LVCMOS33;
-IO_PORT "sw[7]" IO_TYPE=LVCMOS33;
+IO_PORT "sw[0]" IO_TYPE=LVCMOS25 PULL_MODE=DOWN;
+IO_PORT "sw[1]" IO_TYPE=LVCMOS25 PULL_MODE=DOWN;
+IO_PORT "sw[2]" IO_TYPE=LVCMOS25 PULL_MODE=DOWN;
+IO_PORT "sw[3]" IO_TYPE=LVCMOS25 PULL_MODE=DOWN;
+IO_PORT "sw[4]" IO_TYPE=LVCMOS25 PULL_MODE=DOWN;
+IO_PORT "sw[5]" IO_TYPE=LVCMOS25 PULL_MODE=DOWN;
+IO_PORT "sw[6]" IO_TYPE=LVCMOS25 PULL_MODE=DOWN;
+IO_PORT "sw[7]" IO_TYPE=LVCMOS25 PULL_MODE=DOWN;
 
 // wyświetlacz 7-seg: seg[0]=A ... seg[6]=G, wspólny COM
+// Bank 3 (piny 13-23) ma na Tang Nano 4K VCCIO = 1,8 V -> LVCMOS18, DRIVE=12 (maks. dla 1,8 V).
+// Przez COM płynie prąd wszystkich świecących segmentów; 1,8 V ledwo przekracza próg diody.
 IO_LOC  "seg[0]" 13;
-IO_LOC  "seg[1]" 20;
+IO_LOC  "seg[1]" 22;
 IO_LOC  "seg[2]" 21;
 IO_LOC  "seg[3]" 16;
-IO_LOC  "seg[4]" 22;
+IO_LOC  "seg[4]" 20;
 IO_LOC  "seg[5]" 18;
 IO_LOC  "seg[6]" 19;
 IO_LOC  "com"    23;
-IO_PORT "seg[0]" IO_TYPE=LVCMOS33;
-IO_PORT "seg[1]" IO_TYPE=LVCMOS33;
-IO_PORT "seg[2]" IO_TYPE=LVCMOS33;
-IO_PORT "seg[3]" IO_TYPE=LVCMOS33;
-IO_PORT "seg[4]" IO_TYPE=LVCMOS33;
-IO_PORT "seg[5]" IO_TYPE=LVCMOS33;
-IO_PORT "seg[6]" IO_TYPE=LVCMOS33;
-IO_PORT "com"    IO_TYPE=LVCMOS33;
+IO_PORT "seg[0]" IO_TYPE=LVCMOS18 DRIVE=12;
+IO_PORT "seg[1]" IO_TYPE=LVCMOS18 DRIVE=12;
+IO_PORT "seg[2]" IO_TYPE=LVCMOS18 DRIVE=12;
+IO_PORT "seg[3]" IO_TYPE=LVCMOS18 DRIVE=12;
+IO_PORT "seg[4]" IO_TYPE=LVCMOS18 DRIVE=12;
+IO_PORT "seg[5]" IO_TYPE=LVCMOS18 DRIVE=12;
+IO_PORT "seg[6]" IO_TYPE=LVCMOS18 DRIVE=12;
+IO_PORT "com"    IO_TYPE=LVCMOS18 DRIVE=12;
 
-// diody D0..D7 (aktywne stanem wysokim)
+// diody D0..D7 (aktywne stanem wysokim) - banki 0 i 1, VCCIO = 3,3 V
 IO_LOC  "leds[0]" 47;
 IO_LOC  "leds[1]" 43;
 IO_LOC  "leds[2]" 42;
@@ -57,3 +62,11 @@ IO_PORT "leds[4]" IO_TYPE=LVCMOS33;
 IO_PORT "leds[5]" IO_TYPE=LVCMOS33;
 IO_PORT "leds[6]" IO_TYPE=LVCMOS33;
 IO_PORT "leds[7]" IO_TYPE=LVCMOS33;
+
+// UART 115200 bodów, 8N1, przejściówka USB-UART 3,3 V, masa przejściówki do masy płytki.
+// TX: pin 46 (IOT13B, bank 1, 3,3 V) -> RX przejściówki; po każdym wyniku '<cyfra>\r\n'.
+// RX: pin 44 (IOT17B, bank 1, 3,3 V) <- TX przejściówki; ramka 0xFF + 64 piksele 0-16.
+IO_LOC  "uart_txd" 46;
+IO_PORT "uart_txd" IO_TYPE=LVCMOS33;
+IO_LOC  "uart_rxd" 44;
+IO_PORT "uart_rxd" IO_TYPE=LVCMOS33 PULL_MODE=UP;
