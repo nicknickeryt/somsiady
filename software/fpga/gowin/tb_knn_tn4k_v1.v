@@ -15,9 +15,10 @@ module tb_knn_tn4k_v1;
     wire [6:0] seg;
     wire       com;
     wire [7:0] leds;
+    wire       uart_txd;
     integer q, errors, hits;
 
-    knn_tn4k_v1 dut (.clk(clk), .sw(sw), .seg(seg), .com(com), .leds(leds));
+    knn_tn4k_v1 dut (.clk(clk), .sw(sw), .seg(seg), .com(com), .leds(leds), .uart_txd(uart_txd), .uart_rxd(1'b1));
 
     always #18.5 clk = ~clk;              // ok. 27 MHz
 
