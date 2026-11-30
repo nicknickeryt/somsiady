@@ -94,7 +94,9 @@ def rom_comb(addr, dout, CONTENT):
 
 @block
 def knn_tn4k(clk, sw, seg, com, leds, uart_txd, uart_rxd, DATA, PIX_BITS=4, HEARTBEAT_BIT=24, CORE="narrow",
-             CLK_HZ=27_000_000, BAUD=115_200):
+             CLK_HZ=27_000_000, BAUD=115_200, VID=None):
+    """VID (opcjonalnie, wersja z HDMI): słownik sygnałów, które układ wystawia dla obrazu:
+    shown (0-11), cur, src (zapytanie z UART), hit_t, hit_m, busy, q (piksele policzonego zapytania)."""
     WORD = PIX * PIX_BITS
     NQ = len(DATA["queries"])
     SEL_BITS = max(1, (NQ - 1).bit_length())
@@ -287,6 +289,25 @@ def knn_tn4k(clk, sw, seg, com, leds, uart_txd, uart_rxd, DATA, PIX_BITS=4, HEAR
         com.next = sw_s2[6]
         leds.next = (int(hit_model) << 7) | (int(hit_truth) << 6) | (int(beat[HEARTBEAT_BIT]) << 5) \
             | (int(st == t_st.BUSY) << 4) | result
+
+    if VID is not None:
+        q_last = VID["q"]
+        v_shown, v_cur, v_src = VID["shown"], VID["cur"], VID["src"]
+        v_hit_t, v_hit_m, v_busy = VID["hit_t"], VID["hit_m"], VID["busy"]
+
+        @always_seq(clk.posedge, reset=None)
+        def vid_query():
+            if st == t_st.LOAD:
+                q_last.next = q_core              # obrazek zapytania, które właśnie rusza
+
+        @always_comb
+        def vid_out():
+            v_shown.next = shown
+            v_cur.next = cur
+            v_src.next = src_uart
+            v_hit_t.next = hit_truth
+            v_hit_m.next = hit_model
+            v_busy.next = st == t_st.BUSY
 
     return instances()
 
