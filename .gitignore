@@ -20,6 +20,7 @@ venv/
 
 # Gowin
 /software/fpga/gowin/impl/
+/software/fpga/gowin/*.json
 *.fs
 
 # Icarus Verilog

@@ -7,19 +7,21 @@
    nierównowaga DC ograniczona;
 2. ramka 640 x 480: odbiór słów TMDS, dekodowanie, sprawdzenie synchronizacji i treści
    (piksele obrazka zapytania, kolor dużej cyfry, numer zapytania);
-3. przyciski S1/S2 na module zmieniają zapytanie, wynik zgodny z modelem.
+3. przyciski S1/S2 na module zmieniają zapytanie, wynik zgodny z modelem (rdzeń wariant 0 i v1).
 """
 
 import random
 import sys
 from pathlib import Path
 
+import pytest
 from myhdl import block, always, instance, delay, StopSimulation, Signal, intbv
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from hdmi_hw import (tmds_encoder, tmds_ref, tmds_decode, video_knn, knn_hdmi_core, hdmi_signals,   # noqa: E402
                      H_TOT, V_TOT, H_VIS, V_VIS, H_FP, H_SYNC, V_FP, V_SYNC, FONT,
-                     IMG_X, IMG_Y, CELL_SH, BIG_X, BIG_Y, BIG_SH, GREEN_G, CTRL_TOKENS)
+                     IMG_X, IMG_Y, CELL_SH, BIG_X, BIG_Y, BIG_SH, GREEN_G, CTRL_TOKENS,
+                     HDMI_V1_BEATS)
 from tn4k_hw import board_data, cycles_per_query_core                                              # noqa: E402
 
 DATA = board_data(n_album=40, n_queries=8)
@@ -163,17 +165,19 @@ def load_album_cached():
     return _cache["a"]
 
 
-def test_keys_select_query():
-    """S1 dwa razy, S2 raz -> zapytanie 1; wynik na diodach zgodny z modelem."""
+@pytest.mark.parametrize("core", ["narrow", "v1"])
+def test_keys_select_query(core):
+    """S1 dwa razy, S2 raz -> zapytanie 1; S2 dwa razy -> zawinięcie; wynik zgodny z modelem.
+    Oba rdzenie wersji z HDMI: wariant 0 i v1 z BEATS = HDMI_V1_BEATS (4)."""
     clk, pclk, key_n, seg, com, leds, txd, rxd, tr, tg, tb_ = hdmi_signals()
-    n = cycles_per_query_core(len(DATA["labels"]), "narrow")
+    n = cycles_per_query_core(len(DATA["labels"]), core, HDMI_V1_BEATS)
     DEB = 4
     seen = []
 
     @block
     def tb():
         dut = knn_hdmi_core(clk, pclk, key_n, seg, com, leds, txd, rxd, tr, tg, tb_, DATA,
-                            HEARTBEAT_BIT=4, DEBOUNCE_BIT=DEB, CLK_HZ=8, BAUD=1)
+                            CORE=core, HEARTBEAT_BIT=4, DEBOUNCE_BIT=DEB, CLK_HZ=8, BAUD=1)
 
         @always(delay(5))
         def clkgen():

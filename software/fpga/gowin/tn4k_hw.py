@@ -94,9 +94,12 @@ def rom_comb(addr, dout, CONTENT):
 
 @block
 def knn_tn4k(clk, sw, seg, com, leds, uart_txd, uart_rxd, DATA, PIX_BITS=4, HEARTBEAT_BIT=24, CORE="narrow",
-             CLK_HZ=27_000_000, BAUD=115_200, VID=None):
+             CLK_HZ=27_000_000, BAUD=115_200, VID=None, BEATS=None):
     """VID (opcjonalnie, wersja z HDMI): słownik sygnałów, które układ wystawia dla obrazu:
-    shown (0-11), cur, src (zapytanie z UART), hit_t, hit_m, busy, q (piksele policzonego zapytania)."""
+    shown (0-11), cur, src (zapytanie z UART), hit_t, hit_m, busy, q (piksele policzonego zapytania).
+    BEATS (tylko rdzeń v1): na ile taktów dzielony jest przykład; domyślnie V1_BEATS = 2.
+    Wersja z HDMI używa 4, żeby zmieścić się w układzie (hdmi_hw.HDMI_V1_BEATS)."""
+    beats = V1_BEATS if BEATS is None else BEATS
     WORD = PIX * PIX_BITS
     NQ = len(DATA["queries"])
     SEL_BITS = max(1, (NQ - 1).bit_length())
@@ -195,7 +198,7 @@ def knn_tn4k(clk, sw, seg, com, leds, uart_txd, uart_rxd, DATA, PIX_BITS=4, HEAR
                               PIX_BITS)
     elif CORE == "v1":
         knn_inst = knn_par(clk, rst, start, q_core, done, digit, DATA["album"], DATA["labels"],
-                           P=1, PIX_BITS=PIX_BITS, BEATS=V1_BEATS)
+                           P=1, PIX_BITS=PIX_BITS, BEATS=beats)
     else:
         raise ValueError(f"nieznany rdzeń: {CORE}")
 
@@ -323,8 +326,10 @@ def tn4k_signals():
     return clk, sw, seg, com, leds, uart_txd, uart_rxd
 
 
-def cycles_per_query_core(n, core="narrow"):
-    return cycles_per_query_narrow(n) if core == "narrow" else cycles_per_query_par(n, 1, V1_BEATS)
+def cycles_per_query_core(n, core="narrow", beats=None):
+    if core == "narrow":
+        return cycles_per_query_narrow(n)
+    return cycles_per_query_par(n, 1, V1_BEATS if beats is None else beats)
 
 
 def convert(path=".", core="narrow"):

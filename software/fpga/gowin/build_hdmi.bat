@@ -1,6 +1,6 @@
 @echo off
 rem Bitstream z HDMI (knn_hdmi_top + knn_hdmi_core) bez Gowin EDA, rdzeń wariant 0 (knn_narrow).
-rem Rdzeń v1 z HDMI się nie mieści (LUT + ALU ok. 98% układu, place and route nie znajduje miejsca).
+rem Rdzeń v1 z HDMI: build_hdmi_v1.bat (v1 z BEATS = 4).
 rem Jednorazowo:  pip install yowasp-yosys yowasp-nextpnr-himbaechel-gowin apycula myhdl scikit-learn
 rem Wynik: knn_hdmi.fs -> Gowin Programmer (SRAM Program)
 

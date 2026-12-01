@@ -20,8 +20,15 @@ Podział: ten plik (MyHDL) -> knn_hdmi_core.v: kNN, przyciski, UART, generator o
 Ręcznie pisany knn_hdmi_top.v dokłada prymitywy Gowin: PLLVR (27 -> 126 MHz), CLKDIV /5
 (25,2 MHz zegar piksela), OSER10 (10 bitów TMDS na takt piksela) i ELVDS_OBUF (pary różnicowe).
 
-    py hdmi_hw.py        -> knn_hdmi_core.v     (rdzeń wariant 0, knn_narrow)
-    py hdmi_hw.py v1     -> knn_hdmi_core.v     (rdzeń v1; nazwa modułu ta sama, plik nadpisany)
+    py hdmi_hw.py        -> knn_hdmi_core.v     (rdzeń wariant 0, knn_narrow)        -> build_hdmi.bat
+    py hdmi_hw.py v1     -> knn_hdmi_core_v1.v  (rdzeń v1, BEATS = 4)                -> build_hdmi_v1.bat
+Oba pliki zawierają moduł o tej samej nazwie knn_hdmi_core (knn_hdmi_top.v jest wspólny),
+więc do syntezy bierze się zawsze tylko jeden z nich.
+
+Rdzeń v1 w wersji z HDMI dzieli przykład na 4 kawałki po 16 pikseli (HDMI_V1_BEATS = 4):
+16 jednostek |a-b| zamiast 32. Przy BEATS = 2 (jak w knn_tn4k_v1) v1 + obraz zajmuje
+ok. 98% komórek (LUT + ALU) i place and route się nie udaje. BEATS = 4: 512 * 4 + 7 = 2055
+taktów (16x szybciej niż wariant 0), wynik identyczny.
 """
 
 import sys
@@ -31,6 +38,8 @@ from myhdl import block, always_seq, always_comb, Signal, intbv, modbv, concat, 
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from tn4k_hw import knn_tn4k, board_data, PIX   # noqa: E402
+
+HDMI_V1_BEATS = 4                             # rdzeń v1 z HDMI: 4 kawałki po 16 pikseli
 
 # ---------------------------------------------------------------- 640 x 480 @ 60 Hz (VGA)
 
@@ -406,7 +415,7 @@ def key_select(clk, key_n, sel, NQ=32, DEBOUNCE_BIT=18):
 @block
 def knn_hdmi_core(clk, pclk, key_n, seg, com, leds, uart_txd, uart_rxd, tmds_r, tmds_g, tmds_b,
                   DATA, CORE="narrow", SEG_INV=0, COM_LVL=0, HEARTBEAT_BIT=24, DEBOUNCE_BIT=18,
-                  CLK_HZ=27_000_000, BAUD=115_200):
+                  CLK_HZ=27_000_000, BAUD=115_200, BEATS=HDMI_V1_BEATS):
     NQ = len(DATA["queries"])
     WORD = PIX * 4
     sel = Signal(intbv(0, min=0, max=NQ))
@@ -422,7 +431,7 @@ def knn_hdmi_core(clk, pclk, key_n, seg, com, leds, uart_txd, uart_rxd, tmds_r, 
                src=Signal(bool(0)), hit_t=Signal(bool(0)), hit_m=Signal(bool(0)),
                busy=Signal(bool(0)), q=Signal(intbv(0)[WORD:]))
     board = knn_tn4k(clk, sw, seg, com, leds, uart_txd, uart_rxd, DATA, HEARTBEAT_BIT=HEARTBEAT_BIT,
-                     CORE=CORE, CLK_HZ=CLK_HZ, BAUD=BAUD, VID=vid)
+                     CORE=CORE, CLK_HZ=CLK_HZ, BAUD=BAUD, VID=vid, BEATS=BEATS)
     video = video_knn(pclk, vid["shown"], vid["cur"], vid["src"], vid["hit_t"], vid["busy"], vid["q"],
                       tmds_r, tmds_g, tmds_b)
     return instances()
@@ -442,11 +451,23 @@ def hdmi_signals():
 
 
 def convert(path=".", core="narrow"):
+    """Zapisuje knn_hdmi_core.v (wariant 0) albo knn_hdmi_core_v1.v (v1); moduł zawsze knn_hdmi_core."""
+    import tempfile
     inst = knn_hdmi_core(*hdmi_signals(), board_data(), CORE=core)
-    inst.convert(hdl="Verilog", path=path, name="knn_hdmi_core", testbench=False, initial_values=True)
+    out = Path(path) / ("knn_hdmi_core.v" if core == "narrow" else f"knn_hdmi_core_{core}.v")
+    with tempfile.TemporaryDirectory() as tmp:
+        inst.convert(hdl="Verilog", path=tmp, name="knn_hdmi_core", testbench=False, initial_values=True)
+        text = (Path(tmp) / "knn_hdmi_core.v").read_text()
+        lines = text.split("\n", 1)
+        if lines[0].startswith("// File:"):          # nagłówek MyHDL wskazywałby katalog tymczasowy
+            text = f"// File: {out.name}\n" + lines[1]
+        out.write_text(text)
+    return out
 
 
 if __name__ == "__main__":
     core = sys.argv[1] if len(sys.argv) > 1 else "narrow"
-    convert(str(Path(__file__).resolve().parent), "narrow" if core == "narrow" else core)
-    print(f"zapisano knn_hdmi_core.v (rdzeń {core})")
+    if core not in ("narrow", "v1"):
+        sys.exit("użycie: py hdmi_hw.py [v1]")
+    out = convert(str(Path(__file__).resolve().parent), core)
+    print(f"zapisano {out.name} (rdzeń {core})")
